@@ -1,7 +1,6 @@
-"use client";
-
-import { useParams } from "next/navigation";
 import Link from "next/link";
+import { draftMode } from "next/headers";
+import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,56 +11,42 @@ import {
   User,
   Hash,
 } from "lucide-react";
-import { BLOG_POSTS, PROJECTS } from "@/lib/data";
+import { getBlogPostBySlug, getBlogPosts, getProjects } from "@/lib/queries";
 import { FadeIn } from "@/components/FadeIn";
 import { SectionLabel } from "@/components/SectionLabel";
 import { Tag } from "@/components/Tag";
 import { BlogContent } from "@/components/BlogContent";
 import { Footer, Navbar } from "@/components";
+import { RefreshRouteOnSave } from "@/components/RefreshRouteOnSave";
 
-export default function BlogPostPage() {
-  const { slug } = useParams();
-  const post = BLOG_POSTS.find((p) => p.slug === slug);
+export const revalidate = 60;
+
+export default async function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const { isEnabled: isDraftMode } = await draftMode();
+  const post = await getBlogPostBySlug(slug, isDraftMode);
 
   if (!post) {
-    return (
-      <>
-        <Navbar />
-        <section className="min-h-screen flex items-center justify-center px-6 bg-surface-bg">
-          <div className="text-center">
-            <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-brand-orange-tint flex items-center justify-center">
-              <BookOpen size={32} className="text-brand-orange" />
-            </div>
-            <h1 className="text-4xl font-extrabold tracking-tighter mb-4">
-              Post Not Found
-            </h1>
-            <p className="text-content-secondary mb-8 max-w-md mx-auto">
-              The blog post you&apos;re looking for doesn&apos;t exist or may
-              have been moved.
-            </p>
-            <Link
-              href="/blog"
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-brand-orange text-white rounded-full text-[15px] font-semibold hover:bg-brand-orange-light transition-all duration-300 hover:-translate-y-0.5 shadow-[0_4px_20px_rgba(232,81,26,0.25)]"
-            >
-              <ArrowLeft size={18} /> Back to Blog
-            </Link>
-          </div>
-        </section>
-        <Footer />
-      </>
-    );
+    notFound();
   }
 
-  const relatedPosts = BLOG_POSTS.filter(
-    (p) => p.slug !== slug && p.category === post.category
-  ).slice(0, 2);
+  const [allPosts, allProjects] = await Promise.all([getBlogPosts(), getProjects()]);
 
-  const relatedProjects = PROJECTS.filter((p) =>
-    post.relatedProjects?.includes(p.slug)
+  const relatedPosts = allPosts
+    .filter((p) => p.slug !== slug && p.category === post.category)
+    .slice(0, 2);
+
+  const relatedProjects = allProjects.filter((p) =>
+    post.relatedProjects.includes(p.slug)
   );
 
   return (
     <>
+      {isDraftMode && <RefreshRouteOnSave />}
       <Navbar />
 
       {/* Hero Header */}
@@ -118,37 +103,31 @@ export default function BlogPostPage() {
         <div className="max-w-[1000px] mx-auto">
           <FadeIn delay={0.1}>
             <div className="relative h-[380px] rounded-[24px] bg-surface-dark overflow-hidden border border-black/[0.08]">
-              <div
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full pointer-events-none"
-                style={{ background: "radial-gradient(circle, rgba(232,81,26,0.1) 0%, transparent 70%)" }}
-              />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-center">
-                  <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-brand-orange/[0.12] flex items-center justify-center border border-brand-orange/[0.15]">
-                    <BookOpen size={32} className="text-brand-orange" />
+              {post.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={post.image} alt={post.title} className="w-full h-full object-cover" />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-brand-orange/[0.12] flex items-center justify-center border border-brand-orange/[0.15]">
+                      <BookOpen size={32} className="text-brand-orange" />
+                    </div>
+                    <p className="text-white/30 text-sm font-medium">Featured Image</p>
                   </div>
-                  <p className="text-white/30 text-sm font-medium">Featured Image</p>
                 </div>
-              </div>
-              <div className="absolute inset-0 opacity-[0.02]" style={{
-                backgroundImage: "linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px)",
-                backgroundSize: "32px 32px",
-              }} />
-              <div className="absolute top-8 left-8 w-10 h-10 border-l-2 border-t-2 border-white/[0.06] rounded-tl-lg" />
-              <div className="absolute bottom-8 right-8 w-10 h-10 border-r-2 border-b-2 border-white/[0.06] rounded-br-lg" />
+              )}
             </div>
           </FadeIn>
         </div>
       </section>
 
-      {/* Content — uses the new block renderer */}
+      {/* Content */}
       <section className="py-20 px-6">
         <div className="max-w-[800px] mx-auto">
           <FadeIn>
-            <BlogContent blocks={post.blocks} />
+            <BlogContent content={post.content} />
           </FadeIn>
 
-          {/* Tags */}
           <div className="mt-14 pt-6 border-t border-black/[0.08]">
             <div className="flex items-center gap-2 mb-3">
               <Hash size={14} className="text-content-muted" />

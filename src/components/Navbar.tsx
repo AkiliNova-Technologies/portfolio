@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Terminal, Menu, X } from "lucide-react";
@@ -13,6 +13,10 @@ export function Navbar() {
   const router = useRouter();
 
   const isHomePage = pathname === "/";
+
+  // Long press logic
+  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
+  const longPressTriggered = useRef(false);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 60);
@@ -66,15 +70,78 @@ export function Navbar() {
     router.push("/#contact");
   }, [isHomePage, router]);
 
-  const handleLogoClick = useCallback(() => {
-    setMenuOpen(false);
+  // Long press handlers for logo
+  const handleLogoMouseDown = useCallback(() => {
+    longPressTriggered.current = false;
+    
+    longPressTimer.current = setTimeout(() => {
+      longPressTriggered.current = true;
+      setMenuOpen(false);
+      router.push("/admin");
+    }, 800); // 800ms long press duration
+  }, [router]);
 
-    if (isHomePage) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
+  const handleLogoMouseUp = useCallback(() => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
     }
+    
+    // If it was a short click (not a long press), perform normal logo click
+    if (!longPressTriggered.current) {
+      setMenuOpen(false);
+      
+      if (isHomePage) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      
+      router.push("/");
+    }
+    
+    longPressTriggered.current = false;
+  }, [isHomePage, router]);
 
-    router.push("/");
+  const handleLogoMouseLeave = useCallback(() => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+    longPressTriggered.current = false;
+  }, []);
+
+  // Touch events for mobile long press
+  const handleLogoTouchStart = useCallback(() => {
+    longPressTriggered.current = false;
+    
+    longPressTimer.current = setTimeout(() => {
+      longPressTriggered.current = true;
+      setMenuOpen(false);
+      router.push("/admin");
+    }, 800);
+  }, [router]);
+
+  const handleLogoTouchEnd = useCallback((e: React.TouchEvent) => {
+    e.preventDefault(); // Prevent the default touch behavior
+    
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+    
+    // If it was a short touch (not a long press), perform normal logo click
+    if (!longPressTriggered.current) {
+      setMenuOpen(false);
+      
+      if (isHomePage) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      
+      router.push("/");
+    }
+    
+    longPressTriggered.current = false;
   }, [isHomePage, router]);
 
   /** Determine if a nav link is "active" */
@@ -98,8 +165,15 @@ export function Navbar() {
       <div className="max-w-[1200px] mx-auto px-6 flex justify-between items-center">
         {/* ── Logo ── */}
         <div
-          className="flex items-center gap-2.5 cursor-pointer"
-          onClick={handleLogoClick}
+          className="flex items-center gap-2.5 cursor-pointer select-none"
+          onMouseDown={handleLogoMouseDown}
+          onMouseUp={handleLogoMouseUp}
+          onMouseLeave={handleLogoMouseLeave}
+          onTouchStart={handleLogoTouchStart}
+          onTouchEnd={handleLogoTouchEnd}
+          role="button"
+          tabIndex={0}
+          aria-label="Navigate to home page, long press for admin"
         >
           <div className="w-9 h-9 rounded-[10px] bg-brand-orange flex items-center justify-center">
             <Terminal size={18} color="white" />

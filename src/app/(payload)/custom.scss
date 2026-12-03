@@ -1,0 +1,173 @@
+// ─────────────────────────────────────────────────────────
+// custom.scss — Payload Admin theme
+// Matches the portfolio's brand: burnt orange, cream/dark surfaces,
+// pill buttons, DM Sans + Playfair Display.
+// ─────────────────────────────────────────────────────────
+
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital@1&display=swap");
+
+@layer payload-default {
+  :root {
+    // ── Brand accent → replaces Payload's "success" scale ──
+    // Payload uses --color-success / --theme-success to drive the
+    // Publish button, checkboxes, radios, and active nav states,
+    // so this is the highest-leverage swap for "brand orange everywhere".
+    --color-success-50: #fdf1ec;
+    --color-success-100: #fbe0d3;
+    --color-success-150: #f8caae;
+    --color-success-200: #f5b088;
+    --color-success-250: #f5975f;
+    --color-success-300: #fa8142;
+    --color-success-350: #ff6b35; // brand-orange-light
+    --color-success-400: #f15f1f;
+    --color-success-450: #e8511a; // brand-orange
+    --color-success-500: #d1480f;
+    --color-success-550: #ba3f0c;
+    --color-success-600: #a3350a;
+    --color-success-650: #8c2c08;
+    --color-success-700: #742407;
+    --color-success-750: #5e1c05;
+    --color-success-800: #481504;
+    --color-success-850: #340e03;
+    --color-success-900: #220802;
+    --color-success-950: #140401;
+
+    // ── Light-mode surfaces → cream, matching surface.bg / bg-alt ──
+    --color-base-0: #f7f5f2; // surface-bg
+    --color-base-50: #efece7;
+    --color-base-100: #eeeae5; // surface-bg-alt
+    --color-base-150: #e2ded7;
+    --color-base-200: #d6d1c8;
+
+    --theme-elevation-0: var(--color-base-0);
+    --theme-elevation-50: var(--color-base-50);
+    --theme-elevation-100: var(--color-base-100);
+    --theme-elevation-150: var(--color-base-150);
+    --theme-elevation-200: var(--color-base-200);
+
+    --theme-border-color: var(--theme-elevation-150);
+
+    // ── Radius scale → your rounded-xl/2xl card language ──
+    --style-radius-s: 8px;
+    --style-radius-m: 12px;
+    --style-radius-l: 20px;
+  }
+
+  html[data-theme="dark"] {
+    // ── Dark-mode surfaces → surface.dark / dark-card / dark-card-hover ──
+    --theme-elevation-0: #1a1a1a; // surface-dark
+    --theme-elevation-50: #202020;
+    --theme-elevation-100: #242424; // surface-dark-card
+    --theme-elevation-150: #2e2e2e; // surface-dark-card-hover
+    --theme-elevation-200: #383838;
+    --theme-border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  // ── Typography ──
+  html,
+  body {
+    font-family: "DM Sans", sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  .step-nav,
+  .doc-header .render-title {
+    font-family: "DM Sans", sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  // ── Selection + scrollbar, lifted straight from the portfolio ──
+  ::selection {
+    background: #e8511a;
+    color: white;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--theme-elevation-50);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--theme-elevation-200);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #e8511a;
+  }
+
+  // ── Primary buttons: Publish, Save, etc. ──
+  // Verify ".btn--style-primary" in devtools if this doesn't catch your version's markup.
+  .btn--style-primary {
+    border-radius: 999px;
+    font-weight: 600;
+    height: 40px;
+    transition:
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.3s ease;
+    box-shadow: 0 4px 20px rgba(232, 81, 26, 0.25);
+
+    &:hover {
+      background-color: #ff6b35;
+      box-shadow: 0 8px 30px rgba(232, 81, 26, 0.35);
+    }
+  }
+
+  // Secondary / outline buttons — match your "Get In Touch" ghost-button style
+  .btn--style-secondary {
+    border-radius: 999px;
+    border-width: 2px;
+    height: 40px;
+    transition: all 0.3s ease;
+
+    &:hover {
+      background-color: var(--theme-elevation-800);
+      color: var(--theme-elevation-0);
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      height: 40px;
+      transition: all 0.3s ease;
+    }
+  }
+
+  // ── Inputs — rounded-xl, subtle border, orange focus ring ──
+  input,
+  textarea,
+  select,
+  .rs__control {
+    border-radius: var(--style-radius-m) !important;
+  }
+
+  input:focus,
+  textarea:focus,
+  .rs__control--is-focused {
+    border-color: #e8511a !important;
+    box-shadow: 0 0 0 1px #e8511a !important;
+  }
+
+  // ── Cards / panels ──
+  .card,
+  .collection-list,
+  .dashboard__card {
+    border-radius: var(--style-radius-l);
+  }
+
+  // ── Nav — active link accent, matches your Navbar underline treatment ──
+  // Verify ".nav" / ".nav__link--active" in devtools; these names shift most often between versions.
+  .nav {
+    background: var(--theme-elevation-0);
+  }
+
+  .nav__link--active,
+  .step-nav a:hover {
+    color: #e8511a;
+  }
+
+  // ── Links generally ──
+  a {
+    transition: color 0.3s ease;
+  }
+}
